@@ -44,7 +44,32 @@ sudo sh install.sh
 
 ## Upgrade
 
-Run the same install command. On a server that's already set up, it replaces the binary and restarts the `goplesk` service. Your sites keep their configuration.
+On each server, control plane or not, run:
+
+```bash
+sudo goplesk upgrade
+```
+
+It backs up the server's databases, config and binary to `/root/backups/`, installs the latest release and restarts the `goplesk` service. If the new version isn't healthy within 60 seconds, it puts the old one back. Your sites keep their configuration. Make sure no deploy or command is running on the server first, because the restart cuts it off.
+
+**The backup and automatic rollback depend on the version you upgrade from** (`goplesk version` prints it):
+
+| Upgrading from | Backup and automatic rollback |
+|---|---|
+| v1.14.0 or later | On every server |
+| v1.13.0 | Only on the control plane's server |
+| v1.12.0 or earlier | None |
+
+Where there is none, back up first:
+
+```bash
+sudo goplesk backup     # needs backup.key in /etc/goplesk/config.yaml
+sudo goplesk upgrade
+```
+
+From v1.12.0 you can go straight to v1.14.0; v1.13.0 can be skipped.
+
+Don't upgrade by running the install command again: it replaces the binary and restarts, with no backup or automatic rollback.
 
 ## License
 
