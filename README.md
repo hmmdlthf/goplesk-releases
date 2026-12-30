@@ -42,6 +42,18 @@ less install.sh
 sudo sh install.sh
 ```
 
+### Windows Server (beta)
+
+On Windows Server 2022 or 2025 (64-bit Intel or AMD), in PowerShell opened with "Run as administrator":
+
+```powershell
+irm https://goplesk.caaqit.com/install.ps1 | iex
+```
+
+It checks the download's SHA-256, turns IIS on, adds Microsoft's URL Rewrite and Application Request Routing, and runs Goplesk as a Windows service. IIS answers for your domains, and sites you already have there stay as they are. Don't install it beside another hosting panel or on a domain controller.
+
+Windows servers can run compiled apps, Node.js, ASP.NET Core, .NET Framework 4 sites and static sites, with SQLite, PostgreSQL or Microsoft SQL Server. Email and PHP aren't available there.
+
 ## Upgrade
 
 On each server, control plane or not, run:
@@ -66,6 +78,8 @@ Where there is none, back up first:
 sudo goplesk backup     # needs backup.key in /etc/goplesk/config.yaml
 sudo goplesk upgrade
 ```
+
+On a Windows server, run `goplesk upgrade` in PowerShell opened as administrator. It backs up and rolls back the same way, and keeps its copies in `C:\ProgramData\Goplesk\upgrade-backups`.
 
 From v1.12.0 you can go straight to v1.14.0; v1.13.0 can be skipped.
 
@@ -102,8 +116,9 @@ Every [release](https://github.com/hmmdlthf/goplesk-releases/releases) contains:
 | File | For |
 |---|---|
 | `goplesk-linux-amd64`, `goplesk-linux-arm64` | The server binary |
+| `goplesk-windows-amd64.exe` | The server for Windows (beta) |
 | `goplesk-cli-<os>-<arch>` | The developer CLI (`push`, `tunnel`) for Linux, macOS and Windows |
-| `install.sh` | The installer above |
+| `install.sh`, `install.ps1` | The installers above, for Linux and Windows |
 | `checksums.txt` | SHA-256 of every file |
 | `EULA.txt`, `NOTICES.txt` | License agreement and open-source notices |
 
@@ -112,6 +127,8 @@ Verify a manual download:
 ```bash
 sha256sum --ignore-missing -c checksums.txt
 ```
+
+On Windows, compare the output of `Get-FileHash goplesk-windows-amd64.exe` with the line in `checksums.txt`.
 
 ## Support
 
